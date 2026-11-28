@@ -20,7 +20,7 @@ test:
 run *args:
     cargo run -- "$@"
 
-# make every game the CLI can make, from the template on GitHub, and run each one's `just check`:
-# an hour or so, before every release
+# make every game the CLI can make, from the template on GitHub, run each one's `just check`, and
+# search each for the words of the options it left out: an hour or so, before every release
 check-combos:
     cargo test -- --ignored --nocapture

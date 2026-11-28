@@ -690,18 +690,14 @@ mod tests {
                 failed.push(label);
             }
         }
-        // only reported until the template is marked: failing here would block the release the
-        // template's marking waits for (step 20 of `docs/specs/markers/design.md`)
-        println!(
-            "==== words of a left-out option still in a game: {}",
-            words_left.len()
-        );
-        for found in &words_left {
-            println!("{found}");
-        }
         assert!(
             failed.is_empty(),
             "these games fail their check: {failed:#?}"
+        );
+        assert!(
+            words_left.is_empty(),
+            "these games still name an option they left out, which the template has to mark or \
+             reword: {words_left:#?}"
         );
     }
 }

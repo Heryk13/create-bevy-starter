@@ -95,7 +95,7 @@ just run <name> <folder>
 | `just fix`          | applies clippy's fixes and formats the code                      |
 | `just test`         | the tests only                                                   |
 | `just check-combos` | makes every game the CLI can make, from the template on GitHub,  |
-|                     | runs each one's `just check`, and lists the words of an option   |
+|                     | runs each one's `just check`, and fails on any word of an option |
 |                     | a game left out that it still has: an hour or so, before release |
 
 It needs [just](https://github.com/casey/just). How changes are made is in
