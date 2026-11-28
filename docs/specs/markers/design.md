@@ -392,3 +392,25 @@ Steps 1 to 7 built 2026-11-28, each its own commit.
 5. **`words` needs no `expect(dead_code)`** (step 6): the derived `PartialEq` of `Removal`
    reads every field, so the compiler never sees it unread, and the expectation went
    unfulfilled.
+
+Steps 9 to 19 built 2026-11-28 in `bevy-starter`, each its own commit.
+
+6. **The old spec keeps its text** (step 9): `bevy-starter`'s `CLAUDE.md` makes a built spec
+   history, so `docs/specs/create-bevy-starter/design.md`'s "Camera markers" was left as written.
+   The rules went into `CONTRIBUTING.md`'s Branches section alone, the living doc.
+7. **One merge down for `main`'s steps** (10 to 12): merged once, after step 12, with
+   `just check` on every branch then, rather than after each; and `3d/base`'s step 13 reached
+   `3d/player` by a merge before step 17.
+8. **`rustfmt` moves a comment before a `{`** (step 11): in the pick-up's `if let` chain, the
+   block's `end` before the `{` goes to the `if`'s indentation. Matched trimmed, so it still
+   works; the without line went before the block, where it keeps its place. The same happens to
+   a block that ends just after a `{` (`PhysicsDebugView`'s, step 15): its fence and without
+   lines are indented into the body, and `cargo fmt` puts the restored lines back.
+9. **The Find Server diagram loses its connector too** (step 12): the `|` line above
+   `[Find Server]` in `docs/flow.md` carries the marker, or a game without multiplayer would
+   end the diagram on a dangling line.
+10. **`split_screen.rs`'s doc reworded** (step 19): "every line marked `// split screen`"
+    became "everything marked `split screen`", blocks being marked too.
+11. **The checks ran before the push**: a worktree of the CLI cloning the local `bevy-starter`
+    (`file://`) ran the word search after each step, and `just check-combos` in full before
+    pushing, rather than after each step's push.
