@@ -1,6 +1,6 @@
 # `create-bevy-starter` 0.5.0: leaving all of an option out
 
-Status: **approved** 2026-11-28, building
+Status: **built** 2026-11-28: all 21 steps, 0.5.0 on crates.io, the template marked
 Date: 2026-11-28
 CLI: 0.4.3, to 0.5.0
 Template: 1.1.1 (`3d/player` at `37b2f77`)
