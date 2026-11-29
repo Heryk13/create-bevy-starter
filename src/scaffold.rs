@@ -572,10 +572,15 @@ mod tests {
             Kind::TwoD(false),
             Kind::TwoD(true),
         ];
+        // every set of one camera or more
         let camera_sets = [
             vec![Camera::FirstPerson],
             vec![Camera::ThirdPerson],
+            vec![Camera::Isometric],
             vec![Camera::FirstPerson, Camera::ThirdPerson],
+            vec![Camera::FirstPerson, Camera::Isometric],
+            vec![Camera::ThirdPerson, Camera::Isometric],
+            vec![Camera::FirstPerson, Camera::ThirdPerson, Camera::Isometric],
         ];
         for cameras in camera_sets {
             for split_screen in [false, true] {

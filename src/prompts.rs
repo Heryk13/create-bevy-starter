@@ -16,10 +16,6 @@ pub(crate) const NAME_RULE: &str = "Use ASCII letters, digits, - and _, not star
 
 // ==== Types ==================================================================
 
-// CONTRIBUTING gives a choice the CLI cannot build no variant, and `CameraItem::Isometric` is
-// such a choice: the menu has to show it as coming soon. It never leaves this file: its question
-// asks again when it is picked, and hands back only what the CLI can build
-
 /// One line of the kind menu.
 #[derive(Clone, Copy)]
 enum KindItem {
@@ -52,7 +48,7 @@ impl Display for CameraItem {
         let label = match self {
             CameraItem::FirstPerson => "First person",
             CameraItem::ThirdPerson => "Third person",
-            CameraItem::Isometric => "Isometric (coming soon)",
+            CameraItem::Isometric => "Isometric",
         };
         write!(f, "{label}")
     }
@@ -191,35 +187,24 @@ fn ask_player() -> InquireResult<bool> {
 }
 
 /// Asks which cameras a 3D game's player has, any of them ticked; none ticked is the level
-/// alone, with no player. Two make F5 switch between them. Asks again when the one that is
-/// coming soon is ticked: it is shown so the user knows it is coming, but it cannot be built
-/// yet.
+/// alone, with no player. Two or more make F5 switch between them.
 fn ask_cameras() -> InquireResult<Vec<Camera>> {
-    loop {
-        let items = ask_ticks(
-            "Cameras (none for the level alone):",
-            &[
-                CameraItem::FirstPerson,
-                CameraItem::ThirdPerson,
-                CameraItem::Isometric,
-            ],
-        )?;
-        if items
-            .iter()
-            .any(|item| matches!(item, CameraItem::Isometric))
-        {
-            println!("Isometric is coming soon. Untick it.");
-            continue;
-        }
-        return Ok(items
-            .into_iter()
-            .filter_map(|item| match item {
-                CameraItem::FirstPerson => Some(Camera::FirstPerson),
-                CameraItem::ThirdPerson => Some(Camera::ThirdPerson),
-                CameraItem::Isometric => None,
-            })
-            .collect());
-    }
+    let items = ask_ticks(
+        "Cameras (none for the level alone):",
+        &[
+            CameraItem::FirstPerson,
+            CameraItem::ThirdPerson,
+            CameraItem::Isometric,
+        ],
+    )?;
+    Ok(items
+        .into_iter()
+        .map(|item| match item {
+            CameraItem::FirstPerson => Camera::FirstPerson,
+            CameraItem::ThirdPerson => Camera::ThirdPerson,
+            CameraItem::Isometric => Camera::Isometric,
+        })
+        .collect())
 }
 
 /// Asks for the extras, any of them ticked: split screen, offered only when `has_player_3d`,

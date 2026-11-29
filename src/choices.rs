@@ -6,7 +6,8 @@ use std::path::{Path, PathBuf};
 // `others.rs` is in the player branches only: a file that is not there is skipped. The words
 // are those `just check-combos` looks for: each names its option and nothing else in the
 // template, which is why `shoulder` (the capsule is "half a shoulder width"), `first-person`
-// (`look.rs` cites Bevy's example) and `F5` are not among them
+// (`look.rs` cites Bevy's example), `F5` and a bare `aim` (the prop editor aims at props) are
+// not among them
 pub(crate) const MULTIPLAYER: Removal = Removal {
     marker: "multiplayer",
     files: &[
@@ -43,6 +44,11 @@ pub(crate) const THIRD_PERSON: Removal = Removal {
         "swap-shoulder",
     ],
 };
+pub(crate) const ISOMETRIC: Removal = Removal {
+    marker: "camera: isometric",
+    files: &["src/screens/gameplay/player/isometric.rs"],
+    words: &["isometric", "Isometric", "action-aim"],
+};
 pub(crate) const CAMERA_SWITCH: Removal = Removal {
     marker: "camera: switch",
     files: &["src/screens/gameplay/player/camera_switch.rs"],
@@ -61,25 +67,27 @@ pub(crate) const SPLIT_SCREEN: Removal = Removal {
 
 /// Every option a game may leave out. A file's blocks are checked for all of them at once,
 /// since one option's block may sit inside another's.
-pub(crate) const OPTIONS: [Removal; 5] = [
+pub(crate) const OPTIONS: [Removal; 6] = [
     MULTIPLAYER,
     FIRST_PERSON,
     THIRD_PERSON,
+    ISOMETRIC,
     CAMERA_SWITCH,
     SPLIT_SCREEN,
 ];
 
 // ==== Types ==================================================================
 
-/// A camera a 3D game's player can have. Only the cameras the template has: the ones still to
-/// come are lines of the menu in `prompts.rs`, nothing more.
+/// A camera a 3D game's player can have. Only the cameras the template has: one still to come
+/// would be a line of the menu in `prompts.rs`, nothing more.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Camera {
     FirstPerson,
     ThirdPerson,
+    Isometric,
 }
 
-/// The player of a 3D game: its cameras, one or more (F5 switches between two), and whether a
+/// The player of a 3D game: its cameras, one or more (F5 switches between them), and whether a
 /// second player on a gamepad can split the screen with it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Player3d {
@@ -194,6 +202,9 @@ pub(crate) fn removals_for(choices: &Choices) -> Vec<Removal> {
         }
         if !player.cameras.contains(&Camera::ThirdPerson) {
             removals.push(THIRD_PERSON);
+        }
+        if !player.cameras.contains(&Camera::Isometric) {
+            removals.push(ISOMETRIC);
         }
         if player.cameras.len() < 2 {
             removals.push(CAMERA_SWITCH);
@@ -328,10 +339,13 @@ mod tests {
         }
     }
 
+    /// Every camera the template has, in the order the menu lists them.
+    const EVERY_CAMERA: [Camera; 3] = [Camera::FirstPerson, Camera::ThirdPerson, Camera::Isometric];
+
     #[test]
     fn a_game_with_everything_removes_nothing() {
-        let both = player(&[Camera::FirstPerson, Camera::ThirdPerson], true);
-        assert!(removals_for(&choices(Kind::ThreeD(Some(both)), true)).is_empty());
+        let all = player(&EVERY_CAMERA, true);
+        assert!(removals_for(&choices(Kind::ThreeD(Some(all)), true)).is_empty());
     }
 
     #[test]
@@ -347,19 +361,37 @@ mod tests {
     }
 
     #[test]
-    fn one_camera_loses_the_other_and_the_switch() {
+    fn one_camera_loses_the_others_and_the_switch() {
         let first = player(&[Camera::FirstPerson], true);
         assert_eq!(
             removals_for(&choices(Kind::ThreeD(Some(first)), true)),
-            vec![THIRD_PERSON, CAMERA_SWITCH]
+            vec![THIRD_PERSON, ISOMETRIC, CAMERA_SWITCH]
+        );
+    }
+
+    #[test]
+    fn the_isometric_camera_alone_loses_the_others_and_the_switch() {
+        let isometric = player(&[Camera::Isometric], true);
+        assert_eq!(
+            removals_for(&choices(Kind::ThreeD(Some(isometric)), true)),
+            vec![FIRST_PERSON, THIRD_PERSON, CAMERA_SWITCH]
+        );
+    }
+
+    #[test]
+    fn two_cameras_lose_the_third_and_keep_the_switch() {
+        let two = player(&[Camera::FirstPerson, Camera::Isometric], true);
+        assert_eq!(
+            removals_for(&choices(Kind::ThreeD(Some(two)), true)),
+            vec![THIRD_PERSON]
         );
     }
 
     #[test]
     fn a_player_without_a_split_screen_loses_it() {
-        let both = player(&[Camera::FirstPerson, Camera::ThirdPerson], false);
+        let all = player(&EVERY_CAMERA, false);
         assert_eq!(
-            removals_for(&choices(Kind::ThreeD(Some(both)), true)),
+            removals_for(&choices(Kind::ThreeD(Some(all)), true)),
             vec![SPLIT_SCREEN]
         );
     }

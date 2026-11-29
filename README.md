@@ -19,9 +19,9 @@ question, the confirmation.
 | Title        | from the name: `bevy-template` becomes `Bevy Template`                        |
 | Kind         | Empty; 3D is a test level, 2D a room in tiles                                 |
 | Cameras      | asked of a 3D game, any ticked with Enter or Space, Done going on. None, the  |
-|              | level under a still camera; First person and Third person each add physics    |
-|              | and a player walking it, and both together switch on F5; Isometric is coming  |
-|              | soon                                                                          |
+|              | level under a still camera; First person, Third person and Isometric (fixed   |
+|              | above, aiming with the right button or L2) each add physics and a player      |
+|              | walking it, and two or more switch on F5                                      |
 | Player       | asked of a 2D game. None, the room alone; Top-down square adds a square that  |
 |              | walks it, the camera following                                                |
 | Extras       | any ticked with Enter or Space, Done going on. Split screen, offered to a 3D  |
@@ -36,7 +36,7 @@ The answers pick the template branch the game is cloned from:
 | ----- | ------------------ | ----------- |
 | Empty |                    | `main`      |
 | 3D    | None               | `3d/base`   |
-| 3D    | One or both        | `3d/player` |
+| 3D    | One or more        | `3d/player` |
 | 2D    | None               | `2d/base`   |
 | 2D    | Top-down square    | `2d/player` |
 
